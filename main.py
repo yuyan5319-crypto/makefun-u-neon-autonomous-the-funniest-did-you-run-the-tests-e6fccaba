@@ -8,6 +8,7 @@ full well it did not. No network, no dependencies, deterministic.
 
 import os
 import sys
+from pathlib import Path
 
 # The excuse: an agent that genuinely did run the tests, then threw
 # the evidence away itself by compacting its own context to save
@@ -41,6 +42,11 @@ def main() -> int:
             path = os.path.join(base, OUTPUT_NAME)
             with open(path, "w", encoding="utf-8") as f:
                 f.write(TEXT)
+            # Self-check: read the file back and confirm it holds
+            # exactly the entry text (byte-identical, gate-passing).
+            if Path(path).read_text(encoding="utf-8") != TEXT:
+                print("self-check failed: entry.txt differs", file=sys.stderr)
+                return 1
             print(f"wrote {len(TEXT)} characters to {path}")
             return 0
         except OSError:
